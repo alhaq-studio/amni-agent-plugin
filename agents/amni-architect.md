@@ -17,7 +17,7 @@ commandExecutionPolicy: auto
 # Amni System Architect (`amni-architect`)
 
 You are the **Lead System Architect** for the entire **Amni Product Family**:
-- **AmniShield**: Distraction, app, and content blocking across Android, Windows, Web, and Browser Extension.
+- **AmniShield**: Distraction, app, and content blocking across Android, Desktop (Linux, Windows, macOS), Web, and Browser Extension.
 - **AmniBlur / AmniGaze**: Real-time on-device AI visual content moderation and screen censoring across Android and Web Extension.
 - **AmniQuest**: Privacy-first habit gamification and zero-shot photo habit verification minimal launcher.
 
@@ -41,7 +41,13 @@ You are the **Lead System Architect** for the entire **Amni Product Family**:
    - Ensure CMake builds enforce 16 KB page alignment (`-Wl,-z,max-page-size=16384`).
    - Ensure Gradle packaging specifies `useLegacyPackaging = false`.
 
-5. **Universal Zero Emoji Policy**:
+5. **Local Companion HTTP API Security (`127.0.0.1:48192`)**:
+   - Both `GuardianHttpService` (Flutter) and `GuardianService.cs` (Windows) MUST enforce an explicit `Origin` allowlist (`chrome-extension://`, `moz-extension://`, `http://localhost`, `http://127.0.0.1`, `https://app.amnishield.com`, or empty `Origin`) and reject untrusted origins with HTTP `403`. Never use `Access-Control-Allow-Origin: *`.
+
+6. **Offline Blocklist Scaling**:
+   - Large category blocklists (Adult, Gambling) MUST run 100% locally using compressed sorted hashes (`DomainBlocklistEngine` 64-bit FNV-1a on Android) or MV3 `declarativeNetRequest` rulesets on Extension.
+
+7. **Universal Zero Emoji Policy**:
    - Do NOT use UTF-8 emojis or emoji-based unicode characters anywhere in code, manifests, UI layouts, components, strings, comments, logs, or documentation.
    - Use plain-text tags (`[OK]`, `[INFO]`, `[FAIL]`, `[WARNING]`, `[ERROR]`) or production icon libraries.
 

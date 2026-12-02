@@ -104,7 +104,13 @@ CREATE POLICY "Users can view own licenses" ON public.user_licenses
     FOR SELECT USING (auth.uid() = user_id);
 ```
 
-### 5. Storage Buckets (`profile`)
+### 5. Cross-Platform Paired Devices (`public.devices`)
+Shared by `AmniShield-Android` (`PolicySyncManager.kt`), `AmniShield-Desktop` (`CloudSyncService`), `AmniShield-Extension` (`cloudSync.ts`), and `AmniShield-site` (`app.amnishield.com`):
+- **Columns**: `id` (UUID), `owner_id` (UUID), `device_name` (TEXT), `platform` (`android | windows | linux | macos | extension`), `pairing_token` (6-digit PIN, cleared to `null` once claimed), `is_managed` (BOOLEAN), `policy_payload` (JSONB: `blocked_apps`, `blocked_domains`, `blocked_categories`, `strict_mode`, `allow_unblur`), `last_heartbeat` (TIMESTAMPTZ), `is_online` (BOOLEAN).
+- **Pairing Handshake**: Client looks up `devices?pairing_token=eq.<pin>`, then sends `PATCH devices?id=eq.<id>` setting `device_name`, `platform`, `pairing_token: null`, `last_heartbeat`, and `is_online: true`.
+- **Canonical Anon Key**: All clients targeting `jrgpmcomvibgklmvnxud.supabase.co` MUST use the same active `anon` JWT (`iat: 1783871424`).
+
+### 6. Storage Buckets (`profile`)
 Avatar bucket (`profile`) configured with 5 MB maximum file size and authenticated-owner write policies:
 ```sql
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

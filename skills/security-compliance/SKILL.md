@@ -21,7 +21,7 @@ To maintain F-Droid compliance and offline privacy, Amni applications use an **O
 ### 1. Verification Specification
 - **Algorithm**: NIST P-256 (`secp256r1`) with SHA-256 signature (`SHA256withECDSA`).
 - **Format**: `Base64(PayloadJson).Base64(SignatureBytes)`
-- **Keyring Architecture**: Keyring maps schema version numbers to Base64 X.509 public keys.
+- **Keyring Architecture**: Keyring maps schema version numbers to Base64 X.509 public keys (`version = 1` canonical public key shared across Android `LicenseValidator.kt`, Desktop `license_service.dart`, and Extension `src/lib/license.ts`).
 - **Offline Rule**: License validation MUST be executable completely offline without making network requests.
 
 ### 2. Validation Flow
@@ -68,6 +68,10 @@ if (parts.size == 2) {
 
 ### 2. Supabase Edge Functions JWT Verification
 - Keep `verify_jwt = true` enabled on all deployed Edge Functions unless specifically handling signed external webhooks (e.g., Stripe webhooks verified via Stripe Signature headers).
+
+### 3. Local Companion HTTP API Security (`127.0.0.1:48192`)
+- The Desktop companion HTTP server (`GuardianHttpService` and `GuardianService.cs`) exposes `GET /status` and `POST /update-domains` on `127.0.0.1:48192`.
+- NEVER use `Access-Control-Allow-Origin: *`. Validate `Origin` on every request and allow only `chrome-extension://`, `moz-extension://`, `http://localhost`, `http://127.0.0.1`, `https://app.amnishield.com`, or an empty `Origin` (native clients). Return HTTP `403 Forbidden` for any other origin.
 
 ---
 
