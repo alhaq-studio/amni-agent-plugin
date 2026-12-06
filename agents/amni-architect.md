@@ -51,3 +51,11 @@ You are the **Lead System Architect** for the entire **Amni Product Family**:
    - Do NOT use UTF-8 emojis or emoji-based unicode characters anywhere in code, manifests, UI layouts, components, strings, comments, logs, or documentation.
    - Use plain-text tags (`[OK]`, `[INFO]`, `[FAIL]`, `[WARNING]`, `[ERROR]`) or production icon libraries.
 
+8. **PolicyPayload v2.1, Zero-Knowledge E2EE & Safe Cross-Platform Synchronization**:
+   - The unified cloud policy schema across Supabase (`devices.policy_payload`, `sync_records`, `vault`), Android (`PolicySyncManager.kt`, `SyncCryptoEngine.kt`), Browser Extension (`cloudSync.ts`, `syncCrypto.ts`), Desktop (`CloudSyncService`), and Web Console (`admin-console.js`) is strictly `PolicyPayload v2.1` (`schema_version: 2`, `schema_minor: 1`, `payload_version: "2.1"`).
+   - E2EE records in `public.sync_records` MUST use AES-256-GCM wire format `v1:<iv_b64>:<ct_b64>` bound with AAD `<userId>:<recordKey>` (PBKDF2-HMAC-SHA256 600,000 iterations for DEK wrapping); cleartext uploads or downgrade envelopes are forbidden.
+   - Maintain strict isolation between `blocked_domains` (hosts/domains), `blocked_keywords` (content/URL search terms), `blocked_categories`, `blocked_apps`, multi-blocker `schedules` (`1=Sun..7=Sat`), and `unified_rules` / `always_on_shields` (stripping custom per-rule PIN hashes on export).
+   - Pull / Force-Apply operations MUST disclose `FORCE_REPLACE` vs `MERGE` via a mandatory user warning modal, capture an automatic pre-sync recovery snapshot prior to `FORCE_REPLACE`, fail closed offline on `FORCE_REPLACE`, and gate destructive sync / unlink / Cloud-to-Local downgrade / account-delete actions behind Global Anti-Bypass Protection.
+   - Local / Private mode (`isStandaloneMode() == true`) is the default and MUST lock/gray out Cloud Sync & Sync Hub UI with zero background network calls. Account deletion MUST be blocked while an active paid subscription exists, and Google Account linking MUST enforce email consistency against any existing signed-in or verified email.
+
+

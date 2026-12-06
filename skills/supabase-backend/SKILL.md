@@ -4,7 +4,7 @@ description: >-
   Official Supabase Backend Skill covering Edge Functions (Deno runtime), PostgreSQL database modeling,
   Row Level Security (RLS) policies, Realtime Database sync, CLI operations, database migrations,
   and MCP server integration. Activate this skill for database, auth, and cloud backend tasks.
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Supabase Backend Skill
@@ -106,11 +106,75 @@ CREATE POLICY "Users can view own licenses" ON public.user_licenses
 
 ### 5. Cross-Platform Paired Devices (`public.devices`)
 Shared by `AmniShield-Android` (`PolicySyncManager.kt`), `AmniShield-Desktop` (`CloudSyncService`), `AmniShield-Extension` (`cloudSync.ts`), and `AmniShield-site` (`app.amnishield.com`):
-- **Columns**: `id` (UUID), `owner_id` (UUID), `device_name` (TEXT), `platform` (`android | windows | linux | macos | extension`), `pairing_token` (6-digit PIN, cleared to `null` once claimed), `is_managed` (BOOLEAN), `policy_payload` (JSONB: `blocked_apps`, `blocked_domains`, `blocked_categories`, `strict_mode`, `allow_unblur`), `last_heartbeat` (TIMESTAMPTZ), `is_online` (BOOLEAN).
-- **Pairing Handshake**: Client looks up `devices?pairing_token=eq.<pin>`, then sends `PATCH devices?id=eq.<id>` setting `device_name`, `platform`, `pairing_token: null`, `last_heartbeat`, and `is_online: true`.
+- **Columns**: `id` (UUID), `owner_id` / `user_id` (UUID), `device_name` / `label` (TEXT), `platform` (`android | windows | linux | macos | extension`), `device_identifier` (TEXT), `pairing_token` (6-digit PIN, cleared to `null` once claimed), `pairing_token_expires_at` (TIMESTAMPTZ), `is_managed` (BOOLEAN), `sync_enabled` (BOOLEAN), `policy_payload` (JSONB `PolicyPayload v2.1`), `last_heartbeat` / `last_seen` / `last_seen_at` (TIMESTAMPTZ), `is_online` (BOOLEAN).
+- **Mirror-Column Trigger**: `sync_devices_mirror_columns()` automatically synchronizes alias columns (`owner_id` <-> `user_id`, `device_name` <-> `label`, `last_heartbeat` -> `last_seen` / `last_seen_at`) across personal sync and PIN pairing.
+- **Atomic Pairing RPCs**: Use `create_pairing_session` (enforcing the 5-device quota `ERR_DEVICE_LIMIT_REACHED`) and `claim_pairing_token` (single-use atomic PIN consumption clearing `pairing_token`).
 - **Canonical Anon Key**: All clients targeting `jrgpmcomvibgklmvnxud.supabase.co` MUST use the same active `anon` JWT (`iat: 1783871424`).
 
-### 6. Storage Buckets (`profile`)
+### 6. Zero-Knowledge E2EE Vault (`public.vault` & `public.sync_records`)
+- **`public.vault`**: Stores per-user PBKDF2-HMAC-SHA256 (`600,000` iterations) `salt_b64` and wrapped 256-bit DEK (`wrapped_dek` in `v1:<iv_b64>:<ct_b64>` format). Protected by strict `auth.uid() = user_id` RLS.
+- **`public.sync_records`**: Stores encrypted cross-device records (`payload_ciphertext` strictly in `v1:<iv_b64>:<ct_b64>` AES-256-GCM format bound with AAD `<userId>:<recordKey>`). Cleartext JSON or `plain:`/`enc:` downgrade payloads MUST be rejected by clients.
+- **Account Erasure (`POST /functions/v1/delete-account`)**: Authenticated Edge Function purging user records (`vault`, `sync_records`, `devices`, `profiles`, `auth.users`). Clients MUST block invocation if `PremiumManager.hasActivePaidSubscription()` is true.
+
+### 7. Canonical `PolicyPayload v2.1` JSON Schema
+```json
+{
+  "schema_version": 2,
+  "schema_minor": 1,
+  "payload_version": "2.1",
+  "updated_at": "2026-12-06T00:00:00Z",
+  "strict_mode": false,
+  "allow_unblur": true,
+  "blocked_apps": ["com.zhiliaoapp.musically"],
+  "named_block_lists": { "Social": ["com.instagram.android"] },
+  "blocked_domains": ["tiktok.com", "gambling.com"],
+  "blocked_keywords": ["casino", "betting"],
+  "blocked_categories": ["adult", "harmful", "gambling", "social", "dating", "shorts"],
+  "reel_blocker": {
+    "enabled": true,
+    "mode": 0,
+    "daily_limit_minutes": 30,
+    "youtube": true,
+    "instagram": true,
+    "tiktok": true,
+    "browser": true
+  },
+  "focus_mode": { "strictness": 0, "allow_early_stop": true, "always_whitelisted_apps": [] },
+  "schedules": [
+    {
+      "id": "work-schedule-1",
+      "groupId": "work",
+      "title": "Work Hours",
+      "blockerType": "APP",
+      "targets": ["com.instagram.android"],
+      "targetWebsites": ["reddit.com"],
+      "targetKeywords": ["news"],
+      "type": "BLOCK",
+      "recurrence": "WEEKLY",
+      "startMinute": 540,
+      "endMinute": 1020,
+      "selectedDays": [2, 3, 4, 5, 6],
+      "isEnabled": true
+    }
+  ],
+  "launch_limits": [
+    {
+      "id": "limit-1",
+      "packageName": "com.instagram.android",
+      "maxLaunches": 5,
+      "timePeriod": "DAILY",
+      "dayOfWeek": null,
+      "isEnabled": true
+    }
+  ],
+  "unified_rules": [],
+  "always_on_shields": {},
+  "screen_time_limits": []
+}
+```
+Note: Strip custom per-rule / shield PIN hashes before exporting `unified_rules` and `always_on_shields`, and reject plaintext `master_pin_hash` downgrades on import.
+
+### 8. Storage Buckets (`profile`)
 Avatar bucket (`profile`) configured with 5 MB maximum file size and authenticated-owner write policies:
 ```sql
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

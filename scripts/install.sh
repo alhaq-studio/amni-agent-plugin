@@ -24,12 +24,53 @@ else
     git clone "${REPO_URL}" "${PLUGIN_DIR}"
 fi
 
-# Update ~/.gemini/config/plugins.json if jq / python is available
-CONFIG_DIR="${HOME}/.gemini/config"
+# Link Antigravity's active plugin directory (~/.gemini/config/plugins/amni-ecosystem)
+# to the canonical clone (~/.agents/plugins/amni-ecosystem) via a symlink
+GEMINI_ROOT="${HOME}/.gemini"
+CONFIG_DIR="${GEMINI_ROOT}/config"
+GEMINI_PLUGINS_DIR="${CONFIG_DIR}/plugins"
+GEMINI_PLUGIN_LINK="${GEMINI_PLUGINS_DIR}/amni-ecosystem"
+
+mkdir -p "${GEMINI_PLUGINS_DIR}"
+
+if [ -L "${GEMINI_PLUGIN_LINK}" ]; then
+    ln -sfn "${PLUGIN_DIR}" "${GEMINI_PLUGIN_LINK}"
+    echo "[OK] Verified Antigravity plugin symlink: ${GEMINI_PLUGIN_LINK} -> ${PLUGIN_DIR}"
+elif [ -e "${GEMINI_PLUGIN_LINK}" ]; then
+    # Store backup OUTSIDE ~/.gemini/config/plugins/ so Antigravity does not load it as a duplicate plugin
+    GEMINI_BACKUP="${GEMINI_ROOT}/amni-ecosystem.bak.$(date +%Y%m%d%H%M%S)"
+    echo "[INFO] Backing up standalone Antigravity plugin copy to ${GEMINI_BACKUP}..."
+    mv "${GEMINI_PLUGIN_LINK}" "${GEMINI_BACKUP}"
+    ln -sfn "${PLUGIN_DIR}" "${GEMINI_PLUGIN_LINK}"
+    echo "[OK] Linked Antigravity plugin directory: ${GEMINI_PLUGIN_LINK} -> ${PLUGIN_DIR}"
+else
+    ln -sfn "${PLUGIN_DIR}" "${GEMINI_PLUGIN_LINK}"
+    echo "[OK] Linked Antigravity plugin directory: ${GEMINI_PLUGIN_LINK} -> ${PLUGIN_DIR}"
+fi
+
+# Ensure amni-ecosystem is enabled in ~/.gemini/config/config.json without clobbering existing settings
+MAIN_CONFIG="${CONFIG_DIR}/config.json"
+if [ -f "${MAIN_CONFIG}" ] && command -v python3 >/dev/null 2>&1; then
+    python3 - "${MAIN_CONFIG}" <<'PYEOF'
+import json, sys
+path = sys.argv[1]
+try:
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    plugins = data.setdefault("plugins", {})
+    entry = plugins.get("amni-ecosystem")
+    if not isinstance(entry, dict) or entry.get("enabled") is not True:
+        plugins["amni-ecosystem"] = {"enabled": True}
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+        print(f"[INFO] Enabled amni-ecosystem in {path}")
+except Exception as e:
+    print(f"[WARNING] Could not update {path}: {e}")
+PYEOF
+fi
+
+# Keep ~/.gemini/config/plugins.json synchronized for legacy / CLI references
 PLUGINS_CONFIG="${CONFIG_DIR}/plugins.json"
-
-mkdir -p "${CONFIG_DIR}"
-
 if [ ! -f "${PLUGINS_CONFIG}" ]; then
     cat <<EOF > "${PLUGINS_CONFIG}"
 {
@@ -44,5 +85,5 @@ EOF
 fi
 
 echo "[OK] Amni Ecosystem Plugin successfully installed and synchronized."
-echo "[INFO] Location: ${PLUGIN_DIR}"
-
+echo "[INFO] Canonical Repo: ${PLUGIN_DIR}"
+echo "[INFO] Antigravity Link: ${GEMINI_PLUGIN_LINK}"

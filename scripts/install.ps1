@@ -26,14 +26,78 @@ if (Test-Path -Path (Join-Path $PluginDir ".git")) {
     git clone $RepoUrl $PluginDir
 }
 
-# Update ~/.gemini/config/plugins.json if it exists
-$GeminiConfigDir = Join-Path $HOME ".gemini\config"
-$PluginsConfig = Join-Path $GeminiConfigDir "plugins.json"
+# Link Antigravity's active plugin directory (~/.gemini/config/plugins/amni-ecosystem)
+# to the canonical clone (~/.agents/plugins/amni-ecosystem) via an NTFS Junction (no Admin required)
+$GeminiRootDir = Join-Path $HOME ".gemini"
+$GeminiConfigDir = Join-Path $GeminiRootDir "config"
+$GeminiPluginsDir = Join-Path $GeminiConfigDir "plugins"
+$GeminiPluginLink = Join-Path $GeminiPluginsDir "amni-ecosystem"
 
-if (-not (Test-Path -Path $GeminiConfigDir)) {
-    New-Item -ItemType Directory -Path $GeminiConfigDir -Force | Out-Null
+if (-not (Test-Path -Path $GeminiPluginsDir)) {
+    New-Item -ItemType Directory -Path $GeminiPluginsDir -Force | Out-Null
 }
 
+$NeedsJunction = $true
+if (Test-Path -Path $GeminiPluginLink) {
+    $Item = Get-Item -Path $GeminiPluginLink -Force
+    if ($Item.LinkType -eq "Junction" -or $Item.LinkType -eq "SymbolicLink") {
+        $ResolvedTarget = ($Item.Target | Select-Object -First 1)
+        if ($ResolvedTarget -and ($ResolvedTarget.TrimEnd('\') -ieq $PluginDir.TrimEnd('\'))) {
+            Write-Host "[OK] Antigravity plugin junction already points to $PluginDir"
+            $NeedsJunction = $false
+        } else {
+            Write-Host "[INFO] Updating Antigravity plugin link to $PluginDir..."
+            Remove-Item -Path $GeminiPluginLink -Force
+        }
+    } else {
+        # Store backup OUTSIDE ~/.gemini/config/plugins/ so Antigravity does not load it as a duplicate plugin
+        $GeminiBackup = Join-Path $GeminiRootDir ("amni-ecosystem.bak." + (Get-Date -Format "yyyyMMddHHmmss"))
+        Write-Host "[INFO] Backing up standalone Antigravity plugin copy to $GeminiBackup..."
+        try {
+            Move-Item -Path $GeminiPluginLink -Destination $GeminiBackup -ErrorAction Stop
+        } catch {
+            Write-Host "[WARNING] Antigravity currently holds a lock on $GeminiPluginLink (IDE is open)."
+            Write-Host "[INFO] Mirroring latest plugin files directly into $GeminiPluginLink..."
+            & robocopy $PluginDir $GeminiPluginLink /MIR /XD .git /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) {
+                throw "robocopy failed with exit code $LASTEXITCODE"
+            }
+            $global:LASTEXITCODE = 0
+            Write-Host "[OK] Mirrored files into $GeminiPluginLink. Close Antigravity and re-run install.ps1 to convert to an NTFS Junction."
+            $NeedsJunction = $false
+        }
+    }
+}
+
+if ($NeedsJunction) {
+    New-Item -ItemType Junction -Path $GeminiPluginLink -Target $PluginDir | Out-Null
+    Write-Host "[OK] Linked Antigravity plugin directory: $GeminiPluginLink -> $PluginDir"
+}
+
+# Ensure amni-ecosystem is enabled in ~/.gemini/config/config.json without disturbing existing settings
+$MainConfigPath = Join-Path $GeminiConfigDir "config.json"
+if (Test-Path -Path $MainConfigPath) {
+    try {
+        $MainJson = Get-Content -Path $MainConfigPath -Raw | ConvertFrom-Json
+        if (-not $MainJson.PSObject.Properties["plugins"]) {
+            $MainJson | Add-Member -MemberType NoteProperty -Name "plugins" -Value ([PSCustomObject]@{})
+        }
+        if (-not $MainJson.plugins.PSObject.Properties["amni-ecosystem"]) {
+            $MainJson.plugins | Add-Member -MemberType NoteProperty -Name "amni-ecosystem" -Value ([PSCustomObject]@{ enabled = $true })
+            $MainJson | ConvertTo-Json -Depth 10 | Set-Content -Path $MainConfigPath -Encoding UTF8
+            Write-Host "[INFO] Enabled amni-ecosystem in $MainConfigPath"
+        } elseif (-not $MainJson.plugins."amni-ecosystem".enabled) {
+            $MainJson.plugins."amni-ecosystem".enabled = $true
+            $MainJson | ConvertTo-Json -Depth 10 | Set-Content -Path $MainConfigPath -Encoding UTF8
+            Write-Host "[INFO] Re-enabled amni-ecosystem in $MainConfigPath"
+        }
+    } catch {
+        Write-Host "[WARNING] Could not parse $MainConfigPath. Please verify amni-ecosystem is enabled manually."
+    }
+}
+
+# Keep ~/.gemini/config/plugins.json synchronized for legacy / CLI references
+$PluginsConfig = Join-Path $GeminiConfigDir "plugins.json"
 $NormalizedPluginPath = ($PluginDir -replace "\\", "/")
 
 if (Test-Path -Path $PluginsConfig) {
@@ -65,5 +129,5 @@ if (Test-Path -Path $PluginsConfig) {
 }
 
 Write-Host "[OK] Amni Ecosystem Plugin successfully installed and synchronized."
-Write-Host "[INFO] Location: $PluginDir"
-
+Write-Host "[INFO] Canonical Repo: $PluginDir"
+Write-Host "[INFO] Antigravity Link: $GeminiPluginLink"

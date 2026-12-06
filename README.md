@@ -22,10 +22,11 @@ The `amni-ecosystem` plugin provides unified architectural standards, determinis
 - **Single-Source ViewModel Invariant**: Prevents duplicate ViewModels across Android flavor source sets (`src/play` and `src/fdroid`), preventing KSP duplicate class collisions.
 - **Packaged Amni Skills**:
   - `android-local-ai-onnx`: SigLIP 2 zero-shot vision classification, SentencePiece C++ JNI, 16 KB page memory alignment, multi-precision tensor extraction, and WorkManager downloads.
-  - `android-fullstack-dev`: Modern Jetpack Compose, Material 3, Accessibility node inspection recycling, Shizuku integration, and Room DB.
+  - `android-local-llm-dev`: On-device LiteRT / LiteRT-LM and Gemini Nano via Google AICore integration.
+  - `android-fullstack-dev`: Modern Jetpack Compose, Material 3, Accessibility node inspection recycling, Shizuku integration, Room DB, and `PolicyPayload v2.1` E2EE cloud sync safeguards.
   - `security-compliance`: ECDSA NIST P-256 cryptographic offline licensing, zero-knowledge privacy auditing, ProGuard/R8 obfuscation.
   - `stripe-payments`: Stripe Checkout, subscription billing, and Supabase Edge Function webhook handlers.
-  - `supabase-backend`: Edge Functions (Deno runtime), PostgreSQL modeling, and Row Level Security (RLS).
+  - `supabase-backend`: Edge Functions (Deno runtime), PostgreSQL modeling, `PolicyPayload v2.1` / `vault` / `sync_records` E2EE schemas, and Row Level Security (RLS).
   - `marketing-growth`: ASO, store copy, release notes, and community updates without emojis.
 - **Preconfigured MCP Tooling**: Native server configurations for Supabase, Stripe CLI, and Dart/Flutter.
 
@@ -45,19 +46,32 @@ irm https://raw.githubusercontent.com/alhaq-studio/amni-agent-plugin/main/script
 curl -fsSL https://raw.githubusercontent.com/alhaq-studio/amni-agent-plugin/main/scripts/install.sh | bash
 ```
 
-The script automatically clones or updates the repository to `~/.agents/plugins/amni-ecosystem/` and registers it in your local agent configuration.
+The script automatically clones or updates the canonical repository at `~/.agents/plugins/amni-ecosystem/`, links Antigravity's active plugin directory (`~/.gemini/config/plugins/amni-ecosystem`) to it via an NTFS Junction (Windows) or symlink (macOS/Linux) to prevent drift, and ensures `"amni-ecosystem": { "enabled": true }` is registered in `~/.gemini/config/config.json`.
 
 ---
 
 ### Option B: Manual Installation by Platform
 
 #### 1. Google Antigravity (`agy` & IDE)
-Register the plugin path in `~/.gemini/config/plugins.json`:
+Antigravity loads plugins from `~/.gemini/config/plugins/<plugin-name>/` and enables them in `~/.gemini/config/config.json`. Link `~/.agents/plugins/amni-ecosystem` into `~/.gemini/config/plugins/amni-ecosystem`:
+
+- **Windows (PowerShell, no Admin required)**:
+  ```powershell
+  New-Item -ItemType Junction -Path "$HOME\.gemini\config\plugins\amni-ecosystem" -Target "$HOME\.agents\plugins\amni-ecosystem"
+  ```
+- **Linux & macOS (Bash)**:
+  ```bash
+  ln -sfn "${HOME}/.agents/plugins/amni-ecosystem" "${HOME}/.gemini/config/plugins/amni-ecosystem"
+  ```
+
+Ensure `~/.gemini/config/config.json` enables the plugin:
 ```json
 {
-  "entries": [
-    { "path": "~/.agents/plugins/amni-ecosystem" }
-  ]
+  "plugins": {
+    "amni-ecosystem": {
+      "enabled": true
+    }
+  }
 }
 ```
 

@@ -1,8 +1,8 @@
 {
   "name": "amni-ecosystem",
   "displayName": "Amni Ecosystem Master Plugin",
-  "version": "1.0.0",
-  "description": "Unified architecture, deterministic lifecycle guardrails, zero-emoji enforcement, and specialized skills for the Amni Product Family (AmniShield, AmniBlur, AmniQuest).",
+  "version": "1.1.0",
+  "description": "Unified architecture, deterministic lifecycle guardrails, PolicyPayload v2.1 E2EE cloud sync, zero-emoji enforcement, and specialized skills for the Amni Product Family (AmniShield, AmniBlur, AmniQuest).",
   "author": {
     "name": "Alhaq Studio",
     "url": "https://github.com/alhaq-studio"
@@ -23,4 +23,3 @@
     "guardrails"
   ]
 }
-

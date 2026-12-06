@@ -6,7 +6,7 @@ description: >-
   (Room with KSP, DataStore), WorkManager resilient workers, zero-telemetry diagnostic logging, 16 KB page
   memory alignment for Android 15+, R8 minification, and multi-channel store publishing (Google Play AAB,
   F-Droid FOSS, Universal APK). Activate this skill for any Android full-stack development task.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Android Fullstack Development Skill
@@ -190,6 +190,18 @@ When users install APKs from outside Google Play (e.g. F-Droid, GitHub Releases)
 ### 8. Strongly Typed AIDL IPC
 - When exposing services across processes or external integrations, define explicit AIDL contracts (`.aidl`) and validate caller package signatures before dispatching commands.
 
+### 9. Canonical Cloud Policy Sync, Zero-Knowledge E2EE & Safeguards (`PolicySyncManager`)
+- **Strict Domain vs Keyword Separation**:
+  - `blocked_domains` must only populate website blocker storage (`saveBlockedWebsites()`) and broadcast package-scoped `Intent(INTENT_ACTION_REFRESH_WEBSITE_BLOCKER).setPackage(context.packageName)`.
+  - `blocked_keywords` must only populate keyword blocker storage (`saveBlockedKeywords()`) and broadcast package-scoped `Intent(INTENT_ACTION_REFRESH_KEYWORD_BLOCKER).setPackage(context.packageName)`.
+- **Zero-Knowledge E2EE & Multi-Blocker `PolicyPayload v2.1`**:
+  - Encrypt all `sync_records` via `SyncCryptoEngine.encryptRecord(...)` (`v1:<iv_b64>:<ct_b64>` with AAD `<userId>:<recordKey>`); serialize JWT refreshes via `PolicySyncManager.resolveActiveSession(...)`.
+  - Deserialize multi-blocker `schedules` (`APP`, `WEBSITE`, `KEYWORD`, `REELS`, `FOCUS_MODE`, `selectedDays` `1=Sun..7=Sat`) and v0.4.x `unified_rules` / `always_on_shields`, stripping custom per-rule PIN hashes on export and preserving local hashes on `MERGE`.
+- **Safe Overwrite, Local/Private Lockdown & Global Anti-Bypass**:
+  - Mandatory Material 3 warning dialog presenting `FORCE_REPLACE` vs `MERGE`, automatic pre-sync recovery snapshot (`savePreSyncRuleSnapshot()` / `restorePreSyncRuleSnapshot()`), and fail-closed offline `FORCE_REPLACE`.
+  - In Local / Private standalone mode (`isStandaloneMode() == true`), gray out / disable Cloud Sync & Sync Hub UI controls, cancel `SyncWorker`, and call `RealtimeClient.disconnectAll()`.
+  - Gate remote Pull/Force-Apply, Merge, Push, Snapshot Restore, Unlink, Cloud-to-Local downgrade, and Account Deletion behind Global Anti-Bypass Protection (`AccountEmailLinkPolicy.resolveGlobalSyncChallenges` + `RestoreBypassChallengeDialog`), block deletion while `PremiumManager.hasActivePaidSubscription()` is true, and enforce Google Account email-link consistency.
+
 ---
 
 ## [Foreground Services & Resilient WorkManager]
@@ -289,13 +301,14 @@ When publishing an app utilizing Accessibility Services for App/Web blocking or 
 ## [On-Device AI & Local LLM Integration]
 
 For tasks involving on-device neural network inference, Vision-Language Models (SigLIP 2, CLIP), local LLMs (Gemma, Gemini Nano AICore), SentencePiece C++ JNI, and multi-precision tensor extraction:
-- **Activate and refer directly to the specialized skills: ndroid-local-ai-onnx (for SigLIP 2 zero-shot vision classification, ONNX Runtime Mobile, SentencePiece C++ JNI, 16 KB page memory alignment, and multi-precision tensor extraction) and ndroid-local-llm-dev (for LiteRT and Gemini Nano AICore)**.
+- **Activate and refer directly to the specialized skills: `android-local-ai-onnx` (for SigLIP 2 zero-shot vision classification, ONNX Runtime Mobile, SentencePiece C++ JNI, 16 KB page memory alignment, and multi-precision tensor extraction) and `android-local-llm-dev` (for LiteRT and Gemini Nano AICore)**.
 
 ---
 
 ## [Related Skills & Cross References]
 
-- **ndroid-local-ai-onnx**: Specialized on-device AI and ONNX Runtime Mobile development, SigLIP 2 zero-shot vision classification, SentencePiece C++ JNI, 16 KB page alignment for Android 15+, multi-precision tensor extraction, and WorkManager resilient model downloads.
+- **`android-local-ai-onnx`**: Specialized on-device AI and ONNX Runtime Mobile development, SigLIP 2 zero-shot vision classification, SentencePiece C++ JNI, 16 KB page alignment for Android 15+, multi-precision tensor extraction, and WorkManager resilient model downloads.
+- **`android-local-llm-dev`**: On-device LiteRT / LiteRT-LM and Gemini Nano via Google AICore integration.
 - **security-compliance**: ECDSA NIST P-256 cryptographic license verification and zero-knowledge privacy standards.
 - **stripe-payments**: Stripe Checkout, subscription billing, and Play Billing integration.
 - **supabase-backend**: Cloud synchronization and Row Level Security.
