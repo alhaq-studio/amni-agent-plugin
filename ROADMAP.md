@@ -1,6 +1,6 @@
 # AmniShield Ecosystem Global Roadmap
 
-**Last Updated:** 2026-12-06
+**Last Updated:** 2026-12-10
 
 This document is the canonical cross-platform roadmap and baseline tracker for the **AmniShield** product suite (`AmniShield-Android`, `AmniShield-Desktop`, `AmniShield-Extension`, and `AmniShield-site`).
 
@@ -55,3 +55,25 @@ This document is the canonical cross-platform roadmap and baseline tracker for t
 - [ ] **Desktop Time Schedules & Mindful Challenges**: Port Extension/Android time-of-day schedules, keyword filters, and configurable challenge overlays to Desktop.
 - [ ] **Desktop Password Recovery & Linux/macOS Managed Policies**: Add security-question recovery to Desktop and Chromium/Edge managed policy file enforcement on Linux/macOS.
 - [ ] **Extension Standalone Packs**: Add standalone Gambling & Reels/Shorts shield toggles matching Android `v0.4.0`.
+
+---
+
+## 4. AmniQuest UX, Habit Science & Redesign Roadmap
+
+Canonical research, read-only codebase UX audit, and template specifications live in:
+- `/home/habib/PROJECTS/Amni/AmniQuest/docs/UX_HABIT_RESEARCH_AND_REDESIGN.md`
+- `/home/habib/PROJECTS/Amni/AmniQuest/PROJECT.md` (Section 4)
+
+### P0: Critical Bugs, Deep Links & Hygiene
+- [x] **Notification & Boot Reliability**: Register `BootReceiver` + `RECEIVE_BOOT_COMPLETED` in `AndroidManifest.xml`; add `goAsync()`, unique `questId.hashCode()` PendingIntent/notification IDs, and `.setAutoCancel(true)` in `ReminderBroadcastReciever.kt`; handle `quest_id` in `MainActivity.onNewIntent` and synthesize `HomeScreen -> ViewQuest` back stack on cold launch; hoist `cancelReminder()` / `rescheduleAllReminders()` out of `scheduleReminder()` in `NotificationScheduler.kt`.
+- [x] **Stats, HeatMap & DeepFocus Fixes**: Fix `calculateLongestStreak`, `calculateCurrentStreak` morning reset, `weeklyAverage`, and `deleteQuest()` by `id` in `BaseQuestStatsView.kt`; fix `HeatMapChart.kt` `endDate`, `(year, month)` grouping, reactive `Flow`, and `"null"` tooltip; key `DeepFocusQuestView.kt` prefs by `quest.id` and add pause/end-early escape.
+- [x] **Policy, Copy & Soft-Lock Fixes**: Remove UTF-8 emojis and guilt copy from `assets/quest_guilt.txt`; remove hostile fraud copy in `CommonSetBaseQuest.kt`; add `"Skip for now"` on `NotificationPerm` (Android 13+ soft-lock) and fix `CalculateLifeStats.kt` haptic spam; replace `"Quest Phone"` branding in `LoginScreen.kt` / `SignUpScreen.kt`; stop striking through out-of-window incomplete quests.
+
+### P1: Core UX, Tracking & Reminder Architecture
+- [ ] **Launcher Home & Navigation**: Expand `AmniDesignSystem.kt` (`AmniSemanticColors`, spacing, 48dp `AmniIconButton`, `AmniEmptyState`, `AmniBottomSheet`); switch `HomeScreenViewModel` to reactive `StateFlow` with `"+N more"`, 1-tap inline `SWIFT_MARK` check-off, and 1-tap Settings; migrate `AllQuestsDialog` / `HomeStudioDialog` / `SelectAppsDialog` to `AmniBottomSheet` and flatten `LauncherDialog`'s nested `NavHost`.
+- [ ] **Streamlined Onboarding & Setup**: Collapse 11-gate onboarding into 4 steps with Offline-First default and 1–3 starter quest seeding; replace deprecated `ClickableText` in `SetupTemplate.kt` and collapse Axis B Locking & Progression under `"Optional"`.
+- [ ] **Forgiving Tracking & Cue-Based Reminders**: Add rolling 30-day consistency + 1-day `"Never Miss Twice"` grace, remove `QUEST_EDITOR`/`QUEST_DELETER` shop gates, and build a local Reflection Journal History viewer; upgrade `GenerateQuestReminder.kt` for `startMinuteOfDay`/`endMinuteOfDay`/overnight/weekly scheduling, Quiet Hours, implementation-intention copy, and `Mark Done` / `Snooze 15m` actions.
+
+### P2: Expanded Templates & Behavioral Polish
+- [ ] **Template Discovery & Starter Packs**: Rebalance `all.json` into 5 intent-ordered categories, add 12 upgraded/new templates with 2-minute versions and Salah/routine cues, add Starter Packs carousel, Featured section, and verification-mode filter chips.
+- [ ] **Behavioral & Islamic Psychology Polish**: Add 66-day automaticity progress, Tawbah / Fresh Start recalibration card, inline "Shine" feedback + optional 1-line Niyyah prompt, automatic reminder fading (>= 85% over 21 days), Khushu'/Dhikr unlock pause, and Room migration for reflections + rich completion metadata in encrypted `BackupManager` snapshots.

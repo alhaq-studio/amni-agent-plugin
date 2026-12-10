@@ -38,6 +38,7 @@ This baseline instruction file is the unified source of truth for the entire **A
 7. **`AmniQuest`** (Linux: `/home/habib/PROJECTS/Amni/AmniQuest` | Windows: `D:\Dev\amniquest`):
    - Kotlin, Jetpack Compose, ONNX Runtime Mobile, SentencePiece C++ JNI, Room SQLite.
    - Core Features: Minimalist launcher, offline photo habit verification, zero-shot SigLIP 2 vision classification.
+   - UX, Habit-Science & Redesign Blueprint: `docs/UX_HABIT_RESEARCH_AND_REDESIGN.md` and `PROJECT.md` (Section 4), summarized in this plugin's `ROADMAP.md` (Section 4: P0/P1/P2).
 
 ---
 
