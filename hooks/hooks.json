@@ -3,15 +3,15 @@
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "write_to_file|replace_file_content|Edit|Write|MultiEdit",
+        "matcher": "write_file|edit_file|Edit|Write|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/check_no_emojis.py\" --hook"
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/check_no_emojis.py\" --hook"
           },
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/verify_flavor_sources.py\" --hook"
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/verify_flavor_sources.py\" --hook"
           }
         ]
       }
@@ -21,11 +21,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/check_no_emojis.py\" --hook --stop-check"
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/check_no_emojis.py\" --hook --stop-check"
           },
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/verify_flavor_sources.py\" --hook --stop-check"
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/verify_flavor_sources.py\" --hook --stop-check"
           }
         ]
       }

@@ -8,32 +8,5 @@
     "url": "https://github.com/alhaq-studio"
   },
   "homepage": "https://github.com/alhaq-studio",
-  "repository": "https://github.com/alhaq-studio/amni-agent-plugin",
-  "license": "Apache-2.0",
-  "keywords": [
-    "amni",
-    "amnishield",
-    "amniblur",
-    "amniquest",
-    "privacy",
-    "on-device-ai",
-    "onnx",
-    "android",
-    "zero-knowledge",
-    "guardrails"
-  ],
-  "skills": [
-    "skills/android-local-ai-onnx",
-    "skills/android-local-llm-dev",
-    "skills/android-fullstack-dev",
-    "skills/security-compliance",
-    "skills/stripe-payments",
-    "skills/supabase-backend",
-    "skills/marketing-growth"
-  ],
-  "agents": [
-    "agents/amni-architect.md",
-    "agents/fork-diff-auditor.md"
-  ],
-  "hooks": "hooks.json"
+  "repository": "https://github.com/alhaq-studio/amni-agent-plugin"
 }

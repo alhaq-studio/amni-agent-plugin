@@ -119,11 +119,12 @@ def check_cross_flavor_duplicates(repo_root: str) -> List[Tuple[str, str]]:
 
     return violations
 
-def get_git_modified_files() -> List[str]:
+def get_git_modified_files(cwd: Optional[str] = None) -> List[str]:
     """Get list of modified or newly added files from git status."""
     try:
         res = subprocess.run(
             ["git", "status", "--porcelain"],
+            cwd=cwd or None,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
@@ -137,8 +138,9 @@ def get_git_modified_files() -> List[str]:
             parts = line.split(maxsplit=1)
             if len(parts) == 2:
                 status, path = parts
-                if status != "D" and os.path.isfile(path):
-                    files.append(path)
+                full_path = os.path.join(cwd, path) if (cwd and not os.path.isabs(path)) else path
+                if status != "D" and os.path.isfile(full_path):
+                    files.append(full_path)
         return files
     except Exception:
         return []
@@ -186,40 +188,70 @@ def main():
 
     targets_to_check: List[str] = []
     direct_content_checks: List[Tuple[str, str]] = []
+    is_antigravity = False
+    continuation_active = False
+    workspace_cwd: Optional[str] = None
 
-    if hook_input_data:
-        hook_event = hook_input_data.get("hook_event_name", "")
+    if hook_input_data and isinstance(hook_input_data, dict):
+        is_antigravity = bool(
+            "hookEventName" in hook_input_data or
+            "toolCall" in hook_input_data or
+            "workspacePaths" in hook_input_data
+        )
+        continuation_active = bool(hook_input_data.get("continuationActive", False))
+
+        hook_event = hook_input_data.get("hookEventName") or hook_input_data.get("hook_event_name") or ""
         if hook_event in ("Stop", "SubagentStop"):
             stop_mode = True
 
-        tool_input = hook_input_data.get("tool_input", {})
+        raw_cwd = hook_input_data.get("cwd")
+        if isinstance(raw_cwd, str) and os.path.isdir(raw_cwd):
+            workspace_cwd = raw_cwd
+        else:
+            ws_paths = hook_input_data.get("workspacePaths")
+            if isinstance(ws_paths, list) and ws_paths and isinstance(ws_paths[0], str) and os.path.isdir(ws_paths[0]):
+                workspace_cwd = ws_paths[0]
+
+        tool_call = hook_input_data.get("toolCall")
+        if isinstance(tool_call, dict) and isinstance(tool_call.get("args"), dict):
+            tool_input = tool_call.get("args", {})
+        else:
+            tool_input = hook_input_data.get("tool_input", {})
+            if not isinstance(tool_input, dict):
+                tool_input = {}
+
         target = (
+            tool_input.get("Path") or
             tool_input.get("TargetFile") or
             tool_input.get("file_path") or
             tool_input.get("path") or
             tool_input.get("file")
         )
-        if target:
+        if target and isinstance(target, str):
             targets_to_check.append(target)
+            for key in ("Content", "CodeContent", "content", "Replacement", "ReplacementContent"):
+                val = tool_input.get(key)
+                if val and isinstance(val, str):
+                    direct_content_checks.append((target, val))
 
-        code_content = (
-            tool_input.get("CodeContent") or
-            tool_input.get("content") or
-            tool_input.get("ReplacementContent")
-        )
-        if target and code_content and isinstance(code_content, str):
-            direct_content_checks.append((target, code_content))
+            edits = tool_input.get("Edits")
+            if isinstance(edits, list):
+                for edit_item in edits:
+                    if isinstance(edit_item, dict):
+                        rep = edit_item.get("Replacement")
+                        if rep and isinstance(rep, str):
+                            direct_content_checks.append((target, rep))
 
     if cli_targets:
         targets_to_check.extend(cli_targets)
 
     if stop_mode or (not targets_to_check and not direct_content_checks):
-        git_files = get_git_modified_files()
+        git_files = get_git_modified_files(cwd=workspace_cwd)
         if git_files:
             targets_to_check.extend(git_files)
         elif not stop_mode and not targets_to_check:
             # Standalone scan default to current directory
-            targets_to_check.append(".")
+            targets_to_check.append(workspace_cwd or ".")
 
     targets_to_check = list(dict.fromkeys(targets_to_check))
 
@@ -264,8 +296,8 @@ def main():
 
     # In stop mode, also run cross-flavor duplicate detection across workspace
     if stop_mode:
-        cwd = os.getcwd()
-        cross_dups = check_cross_flavor_duplicates(cwd)
+        scan_root = workspace_cwd or os.getcwd()
+        cross_dups = check_cross_flavor_duplicates(scan_root)
         for v_type, desc in cross_dups:
             all_violations.append(("Workspace Scan", v_type, desc))
 
@@ -285,20 +317,40 @@ def main():
         error_message = "\n".join(lines)
 
         if hook_mode:
-            output = {
-                "decision": "continue",
-                "hookSpecificOutput": {
-                    "hookEventName": "Stop" if stop_mode else "PostToolUse",
-                    "additionalContext": error_message
+            if is_antigravity:
+                if stop_mode:
+                    if continuation_active:
+                        print(json.dumps({"decision": "stop"}))
+                    else:
+                        print(json.dumps({
+                            "decision": "continue",
+                            "reason": error_message
+                        }))
+                else:
+                    print(json.dumps({
+                        "overwriteResult": error_message
+                    }))
+                sys.exit(0)
+            else:
+                output = {
+                    "decision": "continue",
+                    "hookSpecificOutput": {
+                        "hookEventName": "Stop" if stop_mode else "PostToolUse",
+                        "additionalContext": error_message
+                    }
                 }
-            }
-            print(json.dumps(output))
-            sys.exit(1 if stop_mode else 0)
+                print(json.dumps(output))
+                sys.exit(1 if stop_mode else 0)
         else:
             print(error_message, file=sys.stderr)
             sys.exit(1)
     else:
         if hook_mode:
+            if is_antigravity:
+                if stop_mode:
+                    print(json.dumps({"decision": "stop"}))
+                else:
+                    print("{}")
             sys.exit(0)
         else:
             print(f"[OK] Single-Source ViewModel Invariant: Verified {len(expanded_files) + len(direct_content_checks)} files/entries, zero flavor ViewModel collisions found.")

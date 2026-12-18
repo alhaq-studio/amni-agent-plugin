@@ -1,24 +1,15 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "supabase": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@supabase/mcp-server"
-      ],
-      "env": {
-        "SUPABASE_URL": "${SUPABASE_URL}",
-        "SUPABASE_SERVICE_ROLE_KEY": "${SUPABASE_SERVICE_ROLE_KEY}"
-      }
+    "amni-supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp"
     },
-    "stripe": {
-      "command": "stripe",
-      "args": [
-        "listen"
-      ]
+    "amni-stripe": {
+      "type": "http",
+      "url": "https://mcp.stripe.com"
     },
-    "dart-mcp-server": {
+    "amni-dart-mcp-server": {
       "command": "dart",
       "args": [
         "mcp-server"

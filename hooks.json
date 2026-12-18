@@ -2,11 +2,11 @@
   "amni-zero-emoji-check": {
     "PostToolUse": [
       {
-        "matcher": "write_to_file|replace_file_content",
+        "matcher": "write_file|edit_file",
         "hooks": [
           {
             "type": "command",
-            "command": "python hooks/scripts/check_no_emojis.py --hook",
+            "command": "python3 hooks/scripts/check_no_emojis.py --hook",
             "timeout": 30
           }
         ]
@@ -14,24 +14,20 @@
     ],
     "Stop": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python hooks/scripts/check_no_emojis.py --hook --stop-check",
-            "timeout": 30
-          }
-        ]
+        "type": "command",
+        "command": "python3 hooks/scripts/check_no_emojis.py --hook --stop-check",
+        "timeout": 30
       }
     ]
   },
   "amni-single-source-viewmodel-check": {
     "PostToolUse": [
       {
-        "matcher": "write_to_file|replace_file_content",
+        "matcher": "write_file|edit_file",
         "hooks": [
           {
             "type": "command",
-            "command": "python hooks/scripts/verify_flavor_sources.py --hook",
+            "command": "python3 hooks/scripts/verify_flavor_sources.py --hook",
             "timeout": 30
           }
         ]
@@ -39,13 +35,9 @@
     ],
     "Stop": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python hooks/scripts/verify_flavor_sources.py --hook --stop-check",
-            "timeout": 30
-          }
-        ]
+        "type": "command",
+        "command": "python3 hooks/scripts/verify_flavor_sources.py --hook --stop-check",
+        "timeout": 30
       }
     ]
   }

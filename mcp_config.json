@@ -1,23 +1,12 @@
 {
   "mcpServers": {
-    "supabase": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@supabase/mcp-server"
-      ],
-      "env": {
-        "SUPABASE_URL": "${SUPABASE_URL}",
-        "SUPABASE_SERVICE_ROLE_KEY": "${SUPABASE_SERVICE_ROLE_KEY}"
-      }
+    "amni-supabase": {
+      "url": "https://mcp.supabase.com/mcp"
     },
-    "stripe": {
-      "command": "stripe",
-      "args": [
-        "listen"
-      ]
+    "amni-stripe": {
+      "url": "https://mcp.stripe.com"
     },
-    "dart-mcp-server": {
+    "amni-dart-mcp-server": {
       "command": "dart",
       "args": [
         "mcp-server"

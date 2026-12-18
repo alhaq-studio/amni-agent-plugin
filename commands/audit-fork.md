@@ -12,8 +12,8 @@ Audit the branch or commit reference specified in `$1` (defaults to HEAD or curr
    - Files changed vs target: !`git diff --name-only $1`
 
 2. **Run Invariant Checks**:
-   - Run Zero-Emoji check: `python ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/check_no_emojis.py`
-   - Run Single-Source ViewModel check: `python ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/verify_flavor_sources.py`
+   - Run Zero-Emoji check: `python3 ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/check_no_emojis.py`
+   - Run Single-Source ViewModel check: `python3 ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/verify_flavor_sources.py`
 
 3. **Check Android 15+ Native Alignment**:
    - Inspect any modified `CMakeLists.txt` for `-Wl,-z,max-page-size=16384`.
