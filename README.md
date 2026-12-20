@@ -8,6 +8,7 @@ Official multi-platform agent plugin and developer framework for the **Amni Prod
 
 The `amni-ecosystem` plugin provides unified architectural standards, deterministic lifecycle guardrails, on-demand domain skills, and Model Context Protocol (MCP) servers across all AI coding assistants:
 - **Canonical Roadmap**: See [ROADMAP.md](ROADMAP.md) for current baselines (`AmniShield-Android`, `AmniShield-Desktop`, `AmniShield-Extension`) and cross-platform milestones.
+- **Canonical Design System**: See [DESIGN.md](DESIGN.md) for the shared **Amni Emerald Light/Dark** tokens, typography ramp, `AmniTokens` geometry, icon family spec, and customization boundary rules.
 - **Google Antigravity IDE & CLI (`agy`)**
 - **Anthropic Claude Code**
 - **VS Code & GitHub Copilot Agent Plugins**

@@ -1,6 +1,6 @@
 # AmniShield Ecosystem Global Roadmap
 
-**Last Updated:** 2026-12-10
+**Last Updated:** 2026-12-18
 
 This document is the canonical cross-platform roadmap and baseline tracker for the **AmniShield** product suite (`AmniShield-Android`, `AmniShield-Desktop`, `AmniShield-Extension`, and `AmniShield-site`).
 
@@ -10,10 +10,10 @@ This document is the canonical cross-platform roadmap and baseline tracker for t
 
 | Repository | Linux Path | Windows Path | Stack | Current Version | Key Engines & Contracts |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`AmniShield-Android`** | `/home/habib/PROJECTS/Amni/AmniShield-Android` | `D:\Dev\amnishield-android` (worktree: `D:\Dev\amnishield-cloud-sync`) | Kotlin, Jetpack Compose, Material 3, Room/DataStore/EncryptedSharedPreferences | `0.4.0` (`main`, vc 146) / `0.4.1` (`feat/cloud-sync-v2-rules`, vc 147) | Accessibility pipeline (P0-P4), `DomainBlocklistEngine` (64-bit FNV-1a over `adult_domains.gz` & `gambling_domains.gz`), Always-On Shields, Unified Blocks Manager, `PolicySyncManager` + `SyncCryptoEngine` E2EE, 6-step onboarding, Local/Private UI lockdown, offline ECDSA P-256 |
+| **`AmniShield-Android`** | `/mnt/data/Dev/amnishield-cloud-sync` (active) / `/home/habib/PROJECTS/Amni/AmniShield-Android` (`main`) | `D:\Dev\amnishield-android` (worktree: `D:\Dev\amnishield-cloud-sync`) | Kotlin, Jetpack Compose, Material 3, Room/DataStore/EncryptedSharedPreferences | **`0.5`** (`feat/cloud-sync-v2-rules`, vc `148`, tag `v0.5`) | 4-tab pure-Compose shell, Accessibility pipeline (P0-P4, `UnsupportedBrowserGuard`), `DomainBlocklistEngine`, Always-On Shields, Unified Blocks Manager, `FocusHabitAdvisor`, `AccessibilityWatchdogWorker`, `DisplayTimeFormatter`, `FocusTimerNotificationController`, cert-pinned `api/`, `PolicySyncManager` + `SyncCryptoEngine` E2EE, Foojay removed, `dependenciesInfo` disabled, offline ECDSA P-256 |
 | **`AmniShield-Desktop`** | `/home/habib/PROJECTS/Amni/AmniShield-Desktop` | `D:\Dev\amnishield-desktop` | Flutter `3.47.0` / Dart `3.13.0` + C# Windows service (`guardian-service/`) | `0.1.0+2026` | Native Linux/Windows/macOS UI, `ProcessBlockerService` (`taskkill` / `pkill` / `killall`), `GuardianHttpService` (`127.0.0.1:48192`), `CloudSyncService`, `AppUsageService`, offline ECDSA P-256 |
-| **`AmniShield-Extension`** | `/home/habib/PROJECTS/Amni/AmniShield-Extension` | `D:\Dev\amnishield-extension` | WXT `0.20`, React `19`, TypeScript `5.9`, Tailwind v4, MV3/MV2 | `2026.8.22` | `declarativeNetRequest` + content overlay (`overlay.ts`), `matchKeyword()` (domain/path/wildcard/ReDoS-guarded regex), `guardianSync.ts` (`127.0.0.1:48192`), `cloudSync.ts` + WebCrypto E2EE, offline ECDSA P-256 (`dist/chrome-mv3`, `dist/firefox-mv2`) |
-| **`AmniShield-site`** | `/home/habib/PROJECTS/Amni/AmniShield-site` | `D:\Dev\amnishield-site` | HTML / Vanilla CSS / JS + Supabase Edge Functions | Web Portal + Admin Hub | `app.amnishield.com` Sync Hub (`AmniSyncCrypto` E2EE, `PolicyPayload v2.1`), 6-digit PIN pairing, Stripe Checkout (`stripe-checkout`, `stripe-webhook`), `generate-license`, `delete-account` |
+| **`AmniShield-Extension`** | `/mnt/data/Dev/amnishield-extension` (active, `9f929f2`) | `D:\Dev\amnishield-extension` | WXT `0.20`, React `19`, TypeScript `5.9`, Tailwind v4, MV3/MV2 | `2026.8.27` (`wxt.config.ts`: `0.3.1`) | `declarativeNetRequest` + content overlay (Phase E0/E1 clean-room rewrite planned), `matchKeyword()` (domain/path/wildcard/ReDoS-guarded regex), `guardianSync.ts` (`127.0.0.1:48192`), `cloudSync.ts` + WebCrypto E2EE, offline ECDSA P-256 (`dist/chrome-mv3`, `dist/firefox-mv2`) |
+| **`AmniShield-site`** | `/mnt/data/Dev/amnishield-site` (active, `f1b9771`) | `D:\Dev\amnishield-site` | HTML / Vanilla CSS / JS + Supabase Edge Functions | Web Portal + Admin Hub | `app.amnishield.com` Sync Hub (`AmniSyncCrypto` E2EE, `PolicyPayload v2.1`, `.well-known/assetlinks.json` Cloudflare Access Bypass), 6-digit PIN pairing, Stripe Checkout (`stripe-checkout`, `stripe-webhook`), `generate-license`, `delete-account` |
 
 ---
 
@@ -70,10 +70,19 @@ Canonical research, read-only codebase UX audit, and template specifications liv
 - [x] **Policy, Copy & Soft-Lock Fixes**: Remove UTF-8 emojis and guilt copy from `assets/quest_guilt.txt`; remove hostile fraud copy in `CommonSetBaseQuest.kt`; add `"Skip for now"` on `NotificationPerm` (Android 13+ soft-lock) and fix `CalculateLifeStats.kt` haptic spam; replace `"Quest Phone"` branding in `LoginScreen.kt` / `SignUpScreen.kt`; stop striking through out-of-window incomplete quests.
 
 ### P1: Core UX, Tracking & Reminder Architecture
-- [ ] **Launcher Home & Navigation**: Expand `AmniDesignSystem.kt` (`AmniSemanticColors`, spacing, 48dp `AmniIconButton`, `AmniEmptyState`, `AmniBottomSheet`); switch `HomeScreenViewModel` to reactive `StateFlow` with `"+N more"`, 1-tap inline `SWIFT_MARK` check-off, and 1-tap Settings; migrate `AllQuestsDialog` / `HomeStudioDialog` / `SelectAppsDialog` to `AmniBottomSheet` and flatten `LauncherDialog`'s nested `NavHost`.
-- [ ] **Streamlined Onboarding & Setup**: Collapse 11-gate onboarding into 4 steps with Offline-First default and 1–3 starter quest seeding; replace deprecated `ClickableText` in `SetupTemplate.kt` and collapse Axis B Locking & Progression under `"Optional"`.
-- [ ] **Forgiving Tracking & Cue-Based Reminders**: Add rolling 30-day consistency + 1-day `"Never Miss Twice"` grace, remove `QUEST_EDITOR`/`QUEST_DELETER` shop gates, and build a local Reflection Journal History viewer; upgrade `GenerateQuestReminder.kt` for `startMinuteOfDay`/`endMinuteOfDay`/overnight/weekly scheduling, Quiet Hours, implementation-intention copy, and `Mark Done` / `Snooze 15m` actions.
+- [x] **Launcher Home & Navigation**: Expand `AmniDesignSystem.kt` (`AmniSemanticColors`, spacing, 48dp `AmniIconButton`, `AmniEmptyState`, `AmniBottomSheet`); switch `HomeScreenViewModel` to reactive `StateFlow` with `"+N more"`, 1-tap inline `SWIFT_MARK` check-off, and 1-tap Settings; migrate `AllQuestsDialog` / `HomeStudioDialog` / `SelectAppsDialog` to `AmniBottomSheet` and flatten `LauncherDialog`'s nested `NavHost`.
+- [x] **Streamlined Onboarding & Setup**: Collapse 11-gate onboarding into 4 steps with Offline-First default and 1–3 starter quest seeding; replace deprecated `ClickableText` in `SetupTemplate.kt` and collapse Axis B Locking & Progression under `"Optional"`.
+- [x] **Forgiving Tracking & Cue-Based Reminders**: Add rolling 30-day consistency + 1-day `"Never Miss Twice"` grace, remove `QUEST_EDITOR`/`QUEST_DELETER` shop gates, and build a local Reflection Journal History viewer; upgrade `GenerateQuestReminder.kt` for `startMinuteOfDay`/`endMinuteOfDay`/overnight/weekly scheduling, Quiet Hours, implementation-intention copy, and `Mark Done` / `Snooze 15m` actions.
 
 ### P2: Expanded Templates & Behavioral Polish
-- [ ] **Template Discovery & Starter Packs**: Rebalance `all.json` into 5 intent-ordered categories, add 12 upgraded/new templates with 2-minute versions and Salah/routine cues, add Starter Packs carousel, Featured section, and verification-mode filter chips.
-- [ ] **Behavioral & Islamic Psychology Polish**: Add 66-day automaticity progress, Tawbah / Fresh Start recalibration card, inline "Shine" feedback + optional 1-line Niyyah prompt, automatic reminder fading (>= 85% over 21 days), Khushu'/Dhikr unlock pause, and Room migration for reflections + rich completion metadata in encrypted `BackupManager` snapshots.
+- [x] **Template Discovery & Starter Packs**: Rebalance `all.json` into 5 intent-ordered categories, add 12 upgraded/new templates with 2-minute versions and Salah/routine cues, add Starter Packs carousel, Featured section, and verification-mode filter chips.
+- [x] **Behavioral & Islamic Psychology Polish**: Add 66-day automaticity progress; conditional Islamic-quest-only activation (when an Islamic quest is active, defaulting to universal secular framing otherwise) for *Tawbah* / Fresh Start recalibration card, optional 1-line *Niyyah* prompt, and *Khushu'/'Dhikr* unlock pause; inline "Shine" completion feedback; automatic reminder fading (>= 85% over 21 days); and Room migration for reflections + rich completion metadata in encrypted `BackupManager` snapshots.
+
+---
+
+## 5. Supporting Products & Distribution Status
+
+- **`AmniHaze-Extention`**: Published (done). Browser image/video moderation via TensorFlow.js.
+- **`AmnHaze-Android`**: Future plan (not yet published). On-device screen censoring via LiteRT.
+- **`AmniGuard-FireWall`**: Future plan — **F-Droid only**. Google Play VPN publishing requires an organization/business developer account, so no Play Store release is planned.
+- **`AmniSpace`**: Future design / version, not yet created. All current launcher, habit, focus, and reflection strategies stay in **`AmniQuest`**.

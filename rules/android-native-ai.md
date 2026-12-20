@@ -1,10 +1,6 @@
 ---
 trigger: glob
-globs:
-  - "**/*.kt"
-  - "**/CMakeLists.txt"
-  - "**/*.cpp"
-  - "**/*.h"
+globs: "**/*.kt, **/CMakeLists.txt, **/*.cpp, **/*.h"
 ---
 
 # Android Native AI & On-Device Neural Network Standards
