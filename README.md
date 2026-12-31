@@ -1,12 +1,12 @@
 # Amni Ecosystem Master Agent Plugin (`amni-ecosystem`)
 
-Official multi-platform agent plugin and developer framework for the **Amni Product Family** (`AmniShield`, `AmniBlur`, and `AmniQuest`), maintained by **Alhaq Studio** ([alhaq.uk](https://alhaq.uk)).
+Official multi-platform agent plugin and developer framework for the **Amni Product Family** (`AmniShield`, `AmniGaze`, `AmniHaze`, and `AmniQuest`), maintained by **Al-Haq Studio** ([alhaq.uk](https://alhaq.uk)).
 
 ---
 
 ## 1. Overview
 
-The `amni-ecosystem` plugin provides unified architectural standards, deterministic lifecycle guardrails, on-demand domain skills, and Model Context Protocol (MCP) servers across all AI coding assistants:
+The `amni-ecosystem` plugin provides unified architectural standards, deterministic lifecycle guardrails, and on-demand domain skills across all AI coding assistants:
 - **Canonical Roadmap**: See [ROADMAP.md](ROADMAP.md) for current baselines (`AmniShield-Android`, `AmniShield-Desktop`, `AmniShield-Extension`) and cross-platform milestones.
 - **Canonical Design System**: See [DESIGN.md](DESIGN.md) for the shared **Amni Emerald Light/Dark** tokens, typography ramp, `AmniTokens` geometry, icon family spec, and customization boundary rules.
 - **Google Antigravity IDE & CLI (`agy`)**
@@ -30,7 +30,6 @@ The `amni-ecosystem` plugin provides unified architectural standards, determinis
   - `supabase-backend`: Edge Functions (Deno runtime), PostgreSQL modeling, `PolicyPayload v2.1` / `vault` / `sync_records` E2EE schemas, and Row Level Security (RLS).
   - `marketing-growth`: ASO, store copy, release notes, and community updates without emojis.
   - `ip-cleanroom-audit`: On-demand read-only swarm playbook for code/asset provenance, fork/license compliance, documentation parity, and double-verified Git history-cleanup planning.
-- **Preconfigured MCP Tooling**: Prefixed server configurations for Supabase (`amni-supabase`), Stripe (`amni-stripe`), and Dart/Flutter (`amni-dart-mcp-server`).
 
 ---
 
@@ -97,24 +96,15 @@ Clone or link the repository into `.vscode/agent-plugins/amni-ecosystem` or your
 
 ---
 
-## 4. MCP Server Setup
+## 4. MCP Servers (External)
 
-The plugin includes preconfigured MCP servers in `mcp_config.json` and `.claude-plugin/mcp.json`, prefixed with `amni-` to avoid colliding with standalone MCP servers.
-
-### Supabase MCP Server (`amni-supabase`)
-Connects to the official remote Streamable HTTP endpoint (`https://mcp.supabase.com/mcp`) for schema exploration, database migrations, and SQL execution. Authenticate via your MCP client's OAuth flow.
-
-### Stripe MCP Server (`amni-stripe`)
-Connects to the official remote Streamable HTTP endpoint (`https://mcp.stripe.com`) for Stripe API and billing workflows. Authenticate via your MCP client's OAuth flow.
-
-### Dart / Flutter MCP Server (`amni-dart-mcp-server`)
-Provides semantic Dart analysis and code fixes over stdio. Requires the Dart SDK to be present in your system `PATH`.
+This plugin intentionally does not bundle MCP servers or OAuth configs, to avoid duplicating official plugins and sign-in prompts. Configure the official Supabase and Stripe plugins (and standalone `dart mcp-server` if needed) directly in your AI client.
 
 ---
 
 ## 5. Wiring Repositories to the Central Plugin
 
-To connect any project repository (e.g., `AmniQuest`, `AmniShield-Android`, `AmnHaze-Android`) to this central plugin, add a 40-line `AGENTS.md` and a `.agents/rules.json` file to the root of your project:
+To connect any project repository (e.g., `AmniQuest`, `AmniShield-Android`, `AmniGaze-Android`) to this central plugin, add a 40-line `AGENTS.md` and a `.agents/rules.json` file to the root of your project:
 
 ### `.agents/rules.json`
 ```json

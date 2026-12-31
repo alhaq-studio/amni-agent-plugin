@@ -176,6 +176,31 @@ Java_com_alhaq_amniquest_ai_SentencePieceProcessor_load(
     env->ReleaseStringUTFChars(model_path, path);
     return status.ok() ? 0 : -1;
 }
+
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_com_alhaq_amniquest_ai_SentencePieceProcessor_encode(
+    JNIEnv* env, jobject thiz, jstring text, jint max_length) {
+    const char* text_chars = env->GetStringUTFChars(text, nullptr);
+    std::vector<int> pieces;
+    {
+        std::lock_guard<std::mutex> lock(g_mutex);
+        g_processor.Encode(text_chars, &pieces);
+    }
+    env->ReleaseStringUTFChars(text, text_chars);
+
+    // Gemma token IDs: PAD = 0L, EOS = 1L
+    jlongArray result = env->NewLongArray(max_length);
+    std::vector<jlong> buffer(max_length, 0L);
+
+    int count = std::min(static_cast<int>(pieces.size()), max_length - 1);
+    for (int i = 0; i < count; ++i) {
+        buffer[i] = static_cast<jlong>(pieces[i]);
+    }
+    buffer[count] = 1L; // Append EOS control token
+
+    env->SetLongArrayRegion(result, 0, max_length, buffer.data());
+    return result;
+}
 ```
 
 ### 2. Thread Safety & Path Caching
@@ -275,9 +300,10 @@ Quantized (UINT8, INT8, Q4F16) and half-precision (FP16) models produce differin
               val copy = buf.duplicate()
               FloatArray(copy.remaining()) { copy.get().toFloat() }
           }
-    }
-}
-```
+          else -> throw IllegalStateException("Unsupported logits tensor type: $type")
+      }
+  }
+  ```
 
 ### 3. Calibrated SigLIP 2 Similarity & Negative Baseline Gating
 SigLIP 2 zero-shot classification requires calibrated scoring and distractor rejection:

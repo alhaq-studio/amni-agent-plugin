@@ -21,7 +21,7 @@ To maintain F-Droid compliance and offline privacy, Amni applications use an **O
 ### 1. Verification Specification
 - **Algorithm**: NIST P-256 (`secp256r1`) with SHA-256 signature (`SHA256withECDSA`).
 - **Format**: `Base64(PayloadJson).Base64(SignatureBytes)`
-- **Keyring Architecture**: Keyring maps schema version numbers to Base64 X.509 public keys (`version = 1` canonical public key shared across Android `LicenseValidator.kt`, Desktop `license_service.dart`, and Extension `src/lib/license.ts`).
+- **Keyring Architecture**: Keyring maps schema version numbers to Base64 X.509 public keys (`KEYRING[2]` active canonical public key shared across Android `LicenseValidator.kt`, Desktop `license_service.dart`, Extension `src/lib/license.ts`, and `AmniGuard-FireWall`; `v1` temporarily retained with sunset notice only).
 - **Offline Rule**: License validation MUST be executable completely offline without making network requests.
 
 ### 2. Validation Flow
@@ -77,7 +77,9 @@ if (parts.size == 2) {
 
 ## 4. Related Skills & Cross References
 
-- **`android-local-ai-onnx`**: Local neural network execution with zero external data transmission.
+- **Official `supabase` & `supabase-postgres-best-practices` skills** (plugin `supabase`): Postgres RLS, auth JWT signing keys (`ES256`), and Edge Function security (`https://supabase.com/docs/guides/auth/signing-keys`).
+- **Official platform security skills**: `android-intent-security`, `security-audit`, and `privacy-by-design`.
+- **`android-local-llm-dev`**: Local neural network execution with zero external data transmission.
 - **`stripe-payments`**: Webhook verification and offline ECDSA license key delivery.
-- **`supabase-backend`**: Row Level Security and Edge Function JWT security.
+- **`supabase-backend`**: Amni-specific RLS, E2EE Vault, and 2-tier account deletion contracts.
 

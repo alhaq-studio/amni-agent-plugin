@@ -58,3 +58,18 @@ Every release post should follow this structure:
 - **F-Droid & FOSS Forums**: Highlight zero-GMS decoupled architecture and offline ECDSA licensing.
 - **ProductHunt / HackerNews**: Position as privacy-first alternative to predatory subscription blockers.
 
+---
+
+## 4. Release Stage & Honest Claims Guardrails
+
+Before drafting or updating store copy, web pages (`AmniShield-site`, Al-Haq sites), READMEs, or release notes, verify every claim against `ROADMAP.md` Section 6 and the actual codebase:
+
+1. **Label Maturity Honestly:**
+   - **Stable:** Core app/website/keyword/Reels blocking, focus timer, usage tracking, offline ECDSA licensing.
+   - **Beta (`BETA`):** Currently `Advanced` (Smart Focus Insights / Focus Advisor cards & Diagnostics), `Cloud Connected` & `Sync & Pass`, `Anti-Uninstall`, and `Anti-Bypass` on `AmniShield-Android`. Never describe Beta features as bulletproof or GA.
+   - **Preview (`PREVIEW` — Pre-Beta):** Behind a **local** feature-enabler toggle for Paid Pro, Verified Founders, and Community/Compassionate Access supporters. Always describe it as a **local switch for unstable bundled features** — never as registration, enrollment, online opt-in, or an automatic update channel.
+   - **Developer-Gated:** Unfinished surfaces (e.g., Web Admin Console / Supervised Portal Guard) must never be advertised as generally available.
+2. **FOSS, Legal & Privacy Parity:** Match claims across Play Store (`en-GB`), F-Droid, GitHub, `AmniShield-site`, and Al-Haq sites (GPL-3.0 / Apache-2.0 notices, zero-proprietary-SDKs in `fdroid`, UK GDPR, zero telemetry, accurate pricing/refund wording).
+3. **Ecosystem Claims Audit Gate:** For cross-repo/site copy or claims audits, execute the read-only multi-agent wave (`egm`, `legal-data-hunter`, `modern-web-guidance-plugin`, `marketing-growth` via `swarm`/teamwork/subagents) and **wait for explicit user approval** before editing public claims.
+4. **Language & Hygiene:** Default to **UK British English** (`en-GB`) and enforce the **Zero Emoji Policy** (use plain-text tags `[NEW]`, `[IMPROVED]`, `[FIXED]`, `[BETA]`, `[PREVIEW]` or production icons).
+

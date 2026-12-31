@@ -4,7 +4,7 @@ description: >-
   Official Stripe Payments & Billing Skill covering Stripe Checkout integration, subscription billing (Monthly & Annual),
   webhook handling via Supabase Edge Functions, customer portal management, price ID mapping, refund workflows,
   PCI DSS compliance, and offline ECDSA license key delivery. Activate this skill for payment and billing tasks.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Stripe Payments & Billing Skill
@@ -15,59 +15,46 @@ This skill defines payment integration architectures, subscription management, a
 
 ## 1. Product & Pricing Architecture
 
-### 1. Subscription Tiers
-- **Monthly Supporter Pass**: `$4.99 / month`
-- **Annual Supporter Pass**: `$39.99 / year` (~33% discount)
-- **Lifetime License**: `$79.99 one-time`
+### Active Subscription Tiers (Live Stripe `AmniShield Pro`)
+- **Monthly Supporter Pass**: `$4.99 USD / month`
+- **Annual Supporter Pass**: `$39.99 USD / year` (~33% discount)
+- *(The legacy Lifetime tier has been retired and archived; checkout requests for Lifetime or `mode: "payment"` must return HTTP `400`.)*
 
 ---
 
 ## 2. Integration Flow (Supabase Edge Function + Stripe Checkout)
 
-### 1. Checkout Session Creation (`create-checkout-session` Edge Function)
+### 1. Checkout Session Creation (`supabase/functions/stripe-checkout/index.ts`)
 ```typescript
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import Stripe from "https://esm.sh/stripe@12.0.0?target=deno";
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import Stripe from "npm:stripe@^14";
 
-const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
-  apiVersion: "2022-11-15",
-  httpClient: Stripe.createFetchHttpClient(),
+const stripe = new Stripe((Deno.env.get("STRIPE_SECRET_KEY") ?? "").trim(), {
+  apiVersion: "2023-10-16",
 });
 
-serve(async (req) => {
-  const { priceId, userId, email } = await req.json();
-  const session = await stripe.checkout.sessions.create({
-    payment_method_types: ["card"],
-    mode: "subscription",
-    line_items: [{ price: priceId, quantity: 1 }],
-    customer_email: email,
-    metadata: { userId },
-    success_url: `https://amnishield.com/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `https://amnishield.com/checkout/cancel`,
-  });
-
-  return new Response(JSON.stringify({ url: session.url }), {
-    headers: { "Content-Type": "application/json" },
-  });
-});
+// Validate explicit Origin allowlist, reject retired lifetime/one-time prices with HTTP 400,
+// resolve live price IDs from env (STRIPE_AMNISHIELD_MONTHLY_PRICE_ID / STRIPE_AMNISHIELD_ANNUAL_PRICE_ID)
+// or live Stripe product lookup, and verify line items + payment status in verify_session.
 ```
 
-### 2. Webhook Handling (`stripe-webhook` Edge Function)
-- Verify `stripe-signature` header using `stripe.webhooks.constructEvent()`.
-- Listen for `checkout.session.completed` and `invoice.payment_succeeded`.
-- Generate ECDSA signed license key upon payment success and send it via email / Supabase user record.
+### 2. Webhook Handling (`supabase/functions/stripe-webhook/index.ts`)
+- Verify `stripe-signature` header asynchronously using `await stripe.webhooks.constructEventAsync(...)`.
+- Listen for `checkout.session.completed`, `invoice.payment_succeeded`, and subscription cancellation/update events.
+- Generate ECDSA NIST P-256 (`version: 2`, `KEYRING[2]`) signed license keys upon payment success and persist via `service_role` (checking HTTP response status).
 
 ---
 
 ## 3. App Integration Guidelines
-- On Android, open Stripe Checkout URLs safely via `CustomTabsIntent` or system browser.
-- Listen for deep-link return callbacks: `amnishield://premium/activate?key={LICENSE_KEY}`.
-- Store verified license state locally in `EncryptedSharedPreferences` or DataStore.
+- On Android (`fdroid` / external flows), open Stripe Checkout URLs safely via `CustomTabsIntent` or system browser.
+- Listen for deep-link return callbacks: `amnishield://activate?key={LICENSE_KEY}`.
+- Store verified license state locally in `EncryptedSharedPreferences` (`SecureKeyStore.kt`) / DataStore.
 
 ---
 
 ## 4. Related Skills & Cross References
 
+- **Official Stripe resources**: `stripe` plugin MCP tools (`search_stripe_documentation`, `stripe_api_read`) and [Stripe Docs](https://docs.stripe.com).
+- **Official `supabase` skill** (plugin `supabase`): Edge Functions runtime, secrets, and deployment.
 - **`security-compliance`**: Cryptographic ECDSA P-256 license signature creation and offline client validation.
-- **`supabase-backend`**: Edge Functions hosting and user license table security.
-
+- **`supabase-backend`**: Amni-specific Edge Functions, CORS allowlist, and user license table security.

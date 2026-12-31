@@ -1,6 +1,6 @@
 # Amni Ecosystem Design System (`DESIGN.md`)
 
-Canonical visual, typographic, icon, and interaction contract for the **Amni Product Family** (`AmniShield`, `AmniQuest`, `AmniBlur`, `AmniShield-Desktop`, `AmniShield-Extension`, and `AmniShield-site`).
+Canonical visual, typographic, icon, and interaction contract for the **Amni Product Family** (`AmniShield`, `AmniQuest`, `AmniGaze`, `AmniHaze`, `AmniShield-Desktop`, `AmniShield-Extension`, and `AmniShield-site`).
 
 > This document is the single source of truth for Amni brand consistency. Product repositories implement these exact tokens natively (Compose, XML, Flutter, CSS/Tailwind) without duplicating conflicting palettes or defaults. All design tokens and assets in this document are original to the Amni project.
 
@@ -137,7 +137,7 @@ Preferred shared Compose primitives: `AmniTopBar`, `AmniSectionCard`, `AmniPrima
 - **Per-Product Center Glyph**:
   - **AmniShield**: Shield-arch + protection core mark
   - **AmniQuest**: Shield-diamond + sprout mark
-  - **AmniBlur / AmnHaze**: Shield-arch + soft lens/blur ring
+  - **AmniGaze / AmniHaze**: Shield-arch + soft lens/blur ring
 
 ---
 

@@ -288,8 +288,7 @@ Support offline license verification without phone-home server telemetry:
 ### 2. Multi-Flavor Build Separation
 Maintain clean separation of build flavors:
 - **`playstore`**: Includes Google Play Billing (`com.android.billingclient:billing-ktx`), Firebase Messaging (FCM), and Google Services plugin. Generates signed Android App Bundle (`.aab`) via `./gradlew bundlePlaystoreRelease`.
-- **`fdroid`**: 100% Free and Open-Source Software (FOSS). Strictly excludes proprietary Google Play and Firebase dependencies. Uses offline licensing and direct donation links. Generates signed Universal APK via `./gradlew assembleFdroidRelease`.
-- **`universal`**: Sideload build for GitHub Releases with independent billing or donation integrations. Generates APK via `./gradlew assembleUniversalRelease`.
+- **`fdroid`**: 100% Free and Open-Source Software (FOSS). Strictly excludes proprietary Google Play and Firebase dependencies. Uses offline licensing and direct donation links. Generates signed FOSS APK via `./gradlew assembleFdroidRelease`. (The legacy `universal` flavor has been retired.)
 
 ### 3. Google Play Policy: Prominent Disclosure for Accessibility
 When publishing an app utilizing Accessibility Services for App/Web blocking or Digital Wellbeing:
@@ -301,7 +300,7 @@ When publishing an app utilizing Accessibility Services for App/Web blocking or 
 ## [On-Device AI & Local LLM Integration]
 
 For tasks involving on-device neural network inference, Vision-Language Models (SigLIP 2, CLIP), local LLMs (Gemma, Gemini Nano AICore), SentencePiece C++ JNI, and multi-precision tensor extraction:
-- **Activate and refer directly to the specialized skills: `android-local-ai-onnx` (for SigLIP 2 zero-shot vision classification, ONNX Runtime Mobile, SentencePiece C++ JNI, 16 KB page memory alignment, and multi-precision tensor extraction) and `android-local-llm-dev` (for LiteRT and Gemini Nano AICore)**.
+- **Activate and refer directly to the unified `android-local-llm-dev` skill** (which covers SigLIP 2 zero-shot vision classification, ONNX Runtime Mobile, SentencePiece C++ JNI, 16 KB page alignment, multi-precision tensor extraction, LiteRT, and Gemini Nano AICore; `android-local-ai-onnx` delegates to it).
 
 ---
 

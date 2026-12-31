@@ -17,7 +17,9 @@ ALLOWED_FLAVOR_BRIDGES = {
     "FlavorConfig.kt",
     "BillingBridge.kt",
     "BillingModule.kt",
-    "FlavorModule.kt"
+    "FlavorModule.kt",
+    "GoogleSignInHelper.kt",
+    "BillingClientWrapper.kt",
 }
 
 IGNORED_DIRS = {
